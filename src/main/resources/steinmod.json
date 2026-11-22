@@ -1,0 +1,13 @@
+{
+  "id": "steinhitbox",
+  "name": "Hitboxes",
+  "version": "0.1.0",
+  "author": "X4vieer",
+  "description": "Hit boxes with your own style in place of the game's F3+B ones: colors, width, faces, eye and look lines, per kind of entity. Only what is drawn changes: the boxes are the game's own.",
+  "entry": "dev.xavier.stein.hitbox.SteinHitbox",
+  "loader": "0.1.36",
+  "features": [
+    "hitboxes"
+  ],
+  "source": "https://github.com/Stein-Project/hitbox/releases/latest/download/steinmods.json"
+}
