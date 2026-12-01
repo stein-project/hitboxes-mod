@@ -71,9 +71,6 @@ public final class SteinHitbox implements SteinMod {
 
     private long nextFpsLog;
 
-    /** The mod is off for now (a server or the player): the boxes are not drawn. */
-    private volatile boolean suspended;
-
     /** The entities the last drawn frame had (for the debug line). */
     private int lastDrawn;
 
@@ -135,7 +132,7 @@ public final class SteinHitbox implements SteinMod {
     /** This frame's boxes, after the translucent terrain (where the game draws its own). */
     private void draw(float partialTicks) {
         HitboxConfig c = config();
-        if (suspended || !shown(c) || Hud.isHiddenWithF1() || !Server.allows(FEATURE)) {
+        if (!shown(c) || Hud.isHiddenWithF1() || !Server.allows(FEATURE)) {
             return;
         }
         Object self = Entities.self();
@@ -160,20 +157,6 @@ public final class SteinHitbox implements SteinMod {
             case HitboxConfig.SHOW_TOGGLE -> c.toggled;
             default -> Game.hitboxesShown();
         };
-    }
-
-    /**
-     * A drawing description is not the mod's listener: it keeps running while a server or the
-     * player has the mod off, so the mod stops drawing itself.
-     */
-    @Override
-    public void onSuspend() {
-        suspended = true;
-    }
-
-    @Override
-    public void onResume() {
-        suspended = false;
     }
 
     @Override
