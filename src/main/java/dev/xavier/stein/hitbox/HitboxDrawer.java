@@ -49,8 +49,11 @@ final class HitboxDrawer implements Runnable {
     private double width;
     private double dash;
 
-    /** Draws this frame's boxes (inside SteinMod.onRenderWorld). */
-    void draw(HitboxConfig c, Object self, Object target, boolean targetOnly) {
+    /** This frame's partial tick, for the look lines. */
+    private float partialTicks;
+
+    /** Draws this frame's boxes (inside the mod's {@code WorldDraw} layer). */
+    void draw(HitboxConfig c, Object self, Object target, boolean targetOnly, float partialTicks) {
         int n = WorldRender.drawnEntities();
         if (n == 0) {
             return;
@@ -59,6 +62,7 @@ final class HitboxDrawer implements Runnable {
         this.self = self;
         this.target = target;
         this.targetOnly = targetOnly;
+        this.partialTicks = partialTicks;
         styles[EntityGroups.PLAYERS] = c.players;
         styles[EntityGroups.MOBS] = c.mobs;
         styles[EntityGroups.ANIMALS] = c.animals;
@@ -75,7 +79,7 @@ final class HitboxDrawer implements Runnable {
     @Override
     public void run() {
         int n = WorldRender.drawnEntities();
-        float pt = WorldRender.partialTicks();
+        float pt = partialTicks;
         for (int i = 0; i < n; i++) {
             Object e = WorldRender.drawnEntity(i);
             if (e != null) {
