@@ -105,6 +105,20 @@ final class HitboxConfig {
         transient int eyeArgb;
         transient int lookArgb;
 
+        /** Everything but whether the group shows, from {@code o}. */
+        void copyLook(Style o) {
+            outline = o.outline;
+            outlineOpacity = o.outlineOpacity;
+            lineWidth = o.lineWidth;
+            fill = o.fill;
+            fillColor = o.fillColor;
+            fillOpacity = o.fillOpacity;
+            eyeLine = o.eyeLine;
+            eyeColor = o.eyeColor;
+            lookLine = o.lookLine;
+            lookColor = o.lookColor;
+        }
+
         /** Repairs what a hand-edited file may leave, and works out the colors. */
         void refresh() {
             outlineOpacity = Colors.clampPercent(outlineOpacity);

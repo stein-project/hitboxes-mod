@@ -19,16 +19,14 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
- * Hitboxes' page in the Panel: when the boxes show, and the style of each group of entities. One
- * group is edited at a time (the "Entities" choice), so the page stays short.
+ * Hitboxes' page in the Panel: when the boxes show, then one section per group of entities, with
+ * the group's switch in its title and its style inside. The first section's "Restore defaults"
+ * brings back the whole page; each group's, that group.
  */
 final class HitboxPage {
 
     /** Sub-options are indented under their option. */
     private static final String INDENT = "  ";
-
-    /** The group being edited: kept while the game runs, so reopening the Panel stays on it. */
-    private static int editing = EntityGroups.PLAYERS;
 
     private HitboxPage() {}
 
@@ -102,51 +100,49 @@ final class HitboxPage {
                                 v -> Lang.tr("steinhitbox.pixels", String.valueOf((int) v)))
                         .visibleWhen(() -> c.dashed));
 
-        page.section(Lang.tr("steinhitbox.section.entities"));
         page.option(
-                Option.cycle(
-                        Lang.tr("steinhitbox.group"),
-                        names("steinhitbox.group.", EntityGroups.KEYS),
-                        () -> editing,
-                        v -> editing = v));
-        styleOptions(mod, page, colors);
-
-        page.restore(
-                () -> {
-                    HitboxConfig d = new HitboxConfig();
-                    c.showMode = d.showMode;
-                    c.toggled = d.toggled;
-                    c.showSelf = d.showSelf;
-                    c.dashed = d.dashed;
-                    c.dashLength = d.dashLength;
-                    c.targetColorOn = d.targetColorOn;
-                    c.targetColor = d.targetColor;
-                    c.targetOpacity = d.targetOpacity;
-                    c.players = d.players;
-                    c.mobs = d.mobs;
-                    c.animals = d.animals;
-                    c.items = d.items;
-                    c.projectiles = d.projectiles;
-                    c.others = d.others;
-                    mod.changed();
-                    mod.key.setKey(Keys.KEY_NONE);
-                });
+                Option.restore(
+                                () -> {
+                                    HitboxConfig d = new HitboxConfig();
+                                    c.showMode = d.showMode;
+                                    c.toggled = d.toggled;
+                                    c.showSelf = d.showSelf;
+                                    c.dashed = d.dashed;
+                                    c.dashLength = d.dashLength;
+                                    c.targetColorOn = d.targetColorOn;
+                                    c.targetColor = d.targetColor;
+                                    c.targetOpacity = d.targetOpacity;
+                                    c.players = d.players;
+                                    c.mobs = d.mobs;
+                                    c.animals = d.animals;
+                                    c.items = d.items;
+                                    c.projectiles = d.projectiles;
+                                    c.others = d.others;
+                                    mod.changed();
+                                    mod.key.setKey(Keys.KEY_NONE);
+                                })
+                        .describe(Lang.tr("steinhitbox.restoreAll")));
+        for (int g = 0; g < EntityGroups.COUNT; g++) {
+            group(mod, page, colors, g);
+        }
     }
 
     private static final String[] MODES = {"game", "always", "hold", "toggle", "target"};
 
-    /** The options of the group being edited: each reads the group at the moment it is used. */
-    private static void styleOptions(SteinHitbox mod, Page page, String[] colors) {
+    /**
+     * One group's section: the switch in the title shows or hides its boxes, and the options inside
+     * are its style. The Panel opens only the first section, so the groups start closed.
+     */
+    private static void group(SteinHitbox mod, Page page, String[] colors, int group) {
         HitboxConfig c = mod.config();
-        Supplier<HitboxConfig.Style> s = () -> c.styles()[editing];
-        page.option(
-                Option.toggle(
-                        Lang.tr("steinhitbox.shown.group"),
-                        () -> s.get().shown,
-                        v -> {
-                            s.get().shown = v;
-                            mod.changed();
-                        }));
+        Supplier<HitboxConfig.Style> s = () -> c.styles()[group];
+        page.section(
+                Lang.tr("steinhitbox.group." + EntityGroups.KEYS[group]),
+                () -> s.get().shown,
+                v -> {
+                    s.get().shown = v;
+                    mod.changed();
+                });
         page.option(
                 color(
                         Lang.tr("steinhitbox.outline"),
@@ -232,6 +228,26 @@ final class HitboxPage {
                                 v -> s.get().lookColor = v,
                                 mod)
                         .visibleWhen(() -> s.get().lookLine));
+        page.option(
+                Option.action(
+                                Lang.tr("steinhitbox.copyStyle"),
+                                () -> "",
+                                () -> {
+                                    HitboxConfig.Style from = s.get();
+                                    for (HitboxConfig.Style to : c.styles()) {
+                                        if (to != from) {
+                                            to.copyLook(from);
+                                        }
+                                    }
+                                    mod.changed();
+                                })
+                        .describe(Lang.tr("steinhitbox.copyStyle.desc")));
+        page.restore(
+                () -> {
+                    s.get().copyLook(new HitboxConfig.Style());
+                    s.get().shown = true;
+                    mod.changed();
+                });
     }
 
     /** A choice among the palette, for a color saved as RRGGBB. */
