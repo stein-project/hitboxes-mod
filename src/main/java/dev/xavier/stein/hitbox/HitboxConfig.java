@@ -136,6 +136,18 @@ final class HitboxConfig {
     // Worked out by refresh(), not saved.
     transient int targetArgb;
 
+    /** Group {@code g}'s style ({@link EntityGroups} order), with no new array. */
+    Style style(int g) {
+        return switch (g) {
+            case 0 -> players;
+            case 1 -> mobs;
+            case 2 -> animals;
+            case 3 -> items;
+            case 4 -> projectiles;
+            default -> others;
+        };
+    }
+
     /** The groups in {@link EntityGroups} order. */
     Style[] styles() {
         return new Style[] {players, mobs, animals, items, projectiles, others};

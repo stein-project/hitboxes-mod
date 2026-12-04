@@ -135,7 +135,7 @@ final class HitboxPage {
      */
     private static void group(SteinHitbox mod, Page page, String[] colors, int group) {
         HitboxConfig c = mod.config();
-        Supplier<HitboxConfig.Style> s = () -> c.styles()[group];
+        Supplier<HitboxConfig.Style> s = () -> c.style(group);
         page.section(
                 Lang.tr("steinhitbox.group." + EntityGroups.KEYS[group]),
                 () -> s.get().shown,
@@ -143,6 +143,15 @@ final class HitboxPage {
                     s.get().shown = v;
                     mod.changed();
                 });
+        outline(mod, page, colors, s);
+        fill(mod, page, colors, s);
+        lines(mod, page, colors, s);
+        actions(mod, page, s);
+    }
+
+    /** The box's edges: color, opacity and width. */
+    private static void outline(
+            SteinHitbox mod, Page page, String[] colors, Supplier<HitboxConfig.Style> s) {
         page.option(
                 color(
                         Lang.tr("steinhitbox.outline"),
@@ -173,6 +182,11 @@ final class HitboxPage {
                                         v == (int) v
                                                 ? String.valueOf((int) v)
                                                 : String.valueOf(v))));
+    }
+
+    /** The fill: on or off, its color and opacity. */
+    private static void fill(
+            SteinHitbox mod, Page page, String[] colors, Supplier<HitboxConfig.Style> s) {
         page.option(
                 Option.toggle(
                         Lang.tr("steinhitbox.fill"),
@@ -196,6 +210,11 @@ final class HitboxPage {
                                 v -> s.get().fillOpacity = v,
                                 mod)
                         .visibleWhen(() -> s.get().fill));
+    }
+
+    /** The eye-height line and the looking-direction line, each with its color. */
+    private static void lines(
+            SteinHitbox mod, Page page, String[] colors, Supplier<HitboxConfig.Style> s) {
         page.option(
                 Option.toggle(
                         Lang.tr("steinhitbox.eyeLine"),
@@ -228,13 +247,19 @@ final class HitboxPage {
                                 v -> s.get().lookColor = v,
                                 mod)
                         .visibleWhen(() -> s.get().lookLine));
+    }
+
+    /** Copying this group's style to every other group, and this group's restore. */
+    private static void actions(SteinHitbox mod, Page page, Supplier<HitboxConfig.Style> s) {
+        HitboxConfig c = mod.config();
         page.option(
                 Option.action(
                                 Lang.tr("steinhitbox.copyStyle"),
                                 () -> "",
                                 () -> {
                                     HitboxConfig.Style from = s.get();
-                                    for (HitboxConfig.Style to : c.styles()) {
+                                    for (int g = 0; g < EntityGroups.COUNT; g++) {
+                                        HitboxConfig.Style to = c.style(g);
                                         if (to != from) {
                                             to.copyLook(from);
                                         }
