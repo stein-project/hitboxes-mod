@@ -105,6 +105,20 @@ final class HitboxConfig {
         transient int eyeArgb;
         transient int lookArgb;
 
+        /** Everything but whether the group shows, from {@code o}. */
+        void copyLook(Style o) {
+            outline = o.outline;
+            outlineOpacity = o.outlineOpacity;
+            lineWidth = o.lineWidth;
+            fill = o.fill;
+            fillColor = o.fillColor;
+            fillOpacity = o.fillOpacity;
+            eyeLine = o.eyeLine;
+            eyeColor = o.eyeColor;
+            lookLine = o.lookLine;
+            lookColor = o.lookColor;
+        }
+
         /** Repairs what a hand-edited file may leave, and works out the colors. */
         void refresh() {
             outlineOpacity = Colors.clampPercent(outlineOpacity);
@@ -121,6 +135,18 @@ final class HitboxConfig {
 
     // Worked out by refresh(), not saved.
     transient int targetArgb;
+
+    /** Group {@code g}'s style ({@link EntityGroups} order), with no new array. */
+    Style style(int g) {
+        return switch (g) {
+            case 0 -> players;
+            case 1 -> mobs;
+            case 2 -> animals;
+            case 3 -> items;
+            case 4 -> projectiles;
+            default -> others;
+        };
+    }
 
     /** The groups in {@link EntityGroups} order. */
     Style[] styles() {

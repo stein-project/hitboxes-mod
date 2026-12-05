@@ -5,7 +5,7 @@
   "author": "X4vieer",
   "description": "Hit boxes with your own style in place of the game's F3+B ones: colors, width, faces, eye and look lines, per kind of entity. Only what is drawn changes: the boxes are the game's own.",
   "entry": "dev.xavier.stein.hitbox.SteinHitbox",
-  "loader": "0.1.36",
+  "loader": "0.2.0",
   "features": [
     "hitboxes"
   ],

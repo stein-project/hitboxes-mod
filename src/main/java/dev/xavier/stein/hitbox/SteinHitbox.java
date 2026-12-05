@@ -22,6 +22,11 @@ import dev.xavier.stein.loader.api.Server;
 import dev.xavier.stein.loader.api.SteinMod;
 import dev.xavier.stein.loader.api.Targeting;
 import dev.xavier.stein.loader.api.WorldRender;
+import dev.xavier.stein.loader.api.draw.WorldDraw;
+import dev.xavier.stein.loader.api.event.ClientTick;
+import dev.xavier.stein.loader.api.event.Events;
+import dev.xavier.stein.loader.api.event.GameHitboxDraw;
+import dev.xavier.stein.loader.api.event.GameStarted;
 
 /**
  * Hitboxes: the game's F3+B boxes, drawn with the player's own style, per group of entities.
@@ -32,7 +37,7 @@ import dev.xavier.stein.loader.api.WorldRender;
  * blind, none through walls, and none with the HUD hidden (F1). There is deliberately no color for
  * "can be hit again": that is a timer of the server's rules, not a look.
  *
- * <p>While the mod is on, the game's own F3+B boxes are left out ({@link #onHideGameHitbox}); by
+ * <p>While the mod is on, the game's own F3+B boxes are left out ({@link GameHitboxDraw}); by
  * default the mod's follow the same F3+B switch, so nothing changes until the player presses it. A
  * server can turn the boxes off ({@code hitboxes} in steinmod.json's features).
  */
@@ -79,18 +84,25 @@ public final class SteinHitbox implements SteinMod {
         config.save();
     }
 
-    @Override
-    public void afterStartGame() {
+    public SteinHitbox() {
+        // The rest starts with the game: the options and keys need it, and listeners registered
+        // from a listener of the mod count for the mod.
+        Events.on(GameStarted.class, e -> start());
+    }
+
+    private void start() {
         config = ctx.config(HitboxConfig.class);
         config().refresh();
         key = Keys.bind("key.steinhitbox.show", Keys.KEY_NONE, CATEGORY);
+        Events.on(ClientTick.End.class, e -> tick());
+        if (!DEBUG_VANILLA) {
+            // The game's own boxes never come out while the mod is on: the mod draws its own.
+            Events.on(GameHitboxDraw.class, e -> e.cancel());
+            WorldDraw.register(WorldDraw.Layer.AFTER_TRANSLUCENT, this::draw);
+        }
     }
 
-    @Override
-    public void onTickEnd() {
-        if (config == null) {
-            return;
-        }
+    private void tick() {
         HitboxConfig c = config();
         while (key.consumeClick()) {
             if (c.showMode == HitboxConfig.SHOW_TOGGLE && !Screens.isOpen()) {
@@ -117,17 +129,8 @@ public final class SteinHitbox implements SteinMod {
         }
     }
 
-    /** The game's own boxes never come out while the mod is on: the mod draws its own. */
-    @Override
-    public boolean onHideGameHitbox(Object entity) {
-        return !DEBUG_VANILLA;
-    }
-
-    @Override
-    public void onRenderWorld(float partialTicks) {
-        if (config == null || DEBUG_VANILLA) {
-            return;
-        }
+    /** This frame's boxes, after the translucent terrain (where the game draws its own). */
+    private void draw(float partialTicks) {
         HitboxConfig c = config();
         if (!shown(c) || Hud.isHiddenWithF1() || !Server.allows(FEATURE)) {
             return;
@@ -143,7 +146,7 @@ public final class SteinHitbox implements SteinMod {
             return;
         }
         lastDrawn = WorldRender.drawnEntities();
-        drawer.draw(c, self, target, targetOnly);
+        drawer.draw(c, self, target, targetOnly, partialTicks);
     }
 
     /** Whether the show mode has the boxes on now. */
