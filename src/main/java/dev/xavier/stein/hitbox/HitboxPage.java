@@ -57,6 +57,15 @@ final class HitboxPage {
                         }));
         page.option(
                 Option.toggle(
+                                Lang.tr("steinhitbox.realSize"),
+                                () -> c.realSize,
+                                v -> {
+                                    c.realSize = v;
+                                    mod.changed();
+                                })
+                        .describe(Lang.tr("steinhitbox.realSize.hint")));
+        page.option(
+                Option.toggle(
                         Lang.tr("steinhitbox.targetColorOn"),
                         () -> c.targetColorOn,
                         v -> {
@@ -107,6 +116,7 @@ final class HitboxPage {
                                     c.showMode = d.showMode;
                                     c.toggled = d.toggled;
                                     c.showSelf = d.showSelf;
+                                    c.realSize = d.realSize;
                                     c.dashed = d.dashed;
                                     c.dashLength = d.dashLength;
                                     c.targetColorOn = d.targetColorOn;

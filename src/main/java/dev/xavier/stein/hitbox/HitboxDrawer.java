@@ -25,6 +25,9 @@ import dev.xavier.stein.loader.api.WorldRender;
  */
 final class HitboxDrawer implements Runnable {
 
+    /** What the game adds on every side of a living entity's box when testing the aim. */
+    private static final double AIM_BORDER = 0.1;
+
     /** The game's look line is two blocks long. */
     private static final double LOOK_LENGTH = 2;
 
@@ -104,6 +107,10 @@ final class HitboxDrawer implements Runnable {
         if (!s.shown || !WorldRender.entityBounds(e, box)) {
             return;
         }
+        double feet = box[1]; // the eye line stays at the eyes when the box grows
+        if (config.realSize && Entities.isLiving(e)) {
+            grow(AIM_BORDER);
+        }
         double cx = (box[0] + box[3]) / 2;
         double cz = (box[2] + box[5]) / 2;
         double dx = cx - camX;
@@ -121,7 +128,7 @@ final class HitboxDrawer implements Runnable {
             edges(box[0], box[1], box[2], box[3], box[4], box[5], outline);
         }
         float eye = Entities.eyeHeight(e);
-        double eyeY = box[1] + eye;
+        double eyeY = feet + eye;
         if (s.eyeLine && Entities.isLiving(e)) {
             // A flat rectangle at the eyes, as wide as the box.
             line(box[0], eyeY, box[2], box[3], eyeY, box[2], s.eyeArgb);
@@ -139,6 +146,16 @@ final class HitboxDrawer implements Runnable {
                     cz + look[2] * LOOK_LENGTH,
                     s.lookArgb);
         }
+    }
+
+    /** Grows the current box by {@code d} on every side. */
+    private void grow(double d) {
+        box[0] -= d;
+        box[1] -= d;
+        box[2] -= d;
+        box[3] += d;
+        box[4] += d;
+        box[5] += d;
     }
 
     /** The twelve edges of the box. */
