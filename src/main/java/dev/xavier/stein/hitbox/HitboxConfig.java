@@ -41,6 +41,12 @@ final class HitboxConfig {
     /** Your own box in third person (the game shows it with F3+B). */
     boolean showSelf = true;
 
+    /**
+     * The box the crosshair really aims at: the game tests a box 0.1 block bigger on every side
+     * than the one F3+B draws, so the aim turned onto a player before reaching the drawn line.
+     */
+    boolean realSize = false;
+
     /** Dashed lines instead of solid ones. */
     boolean dashed = false;
 
